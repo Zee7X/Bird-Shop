@@ -95,7 +95,7 @@ class OrderService {
 
       if (!byUser) {
         // Kirim notifikasi otomatis berdasarkan status baru
-        String title = 'Pembaluan Pesanan';
+        String title = 'Pembaruan Pesanan';
         String message =
             'Status pesanan Anda ($productNames) telah berubah menjadi $status.';
 

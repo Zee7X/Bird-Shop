@@ -23,6 +23,7 @@ class AllProductsScreen extends StatefulWidget {
 class _AllProductsScreenState extends State<AllProductsScreen> {
   final ProductService _productService = ProductService();
   late String _selectedCategory;
+  late Stream<List<ProductModel>> _productsStream;
   String _searchQuery = '';
 
   final List<Map<String, String>> _categories = [
@@ -36,6 +37,14 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory ?? '';
+    _productsStream = _productService.watchProducts(category: _selectedCategory);
+  }
+
+  void _updateCategory(String categoryId) {
+    setState(() {
+      _selectedCategory = categoryId;
+      _productsStream = _productService.watchProducts(category: _selectedCategory);
+    });
   }
 
   @override
@@ -145,7 +154,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                   final cat = _categories[index];
                   final isSelected = _selectedCategory == cat['id'];
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedCategory = cat['id']!),
+                    onTap: () => _updateCategory(cat['id']!),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -175,7 +184,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
             // Product Grid
             Expanded(
               child: StreamBuilder<List<ProductModel>>(
-                stream: _productService.watchProducts(category: _selectedCategory),
+                stream: _productsStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator(color: AppColors.primary));
